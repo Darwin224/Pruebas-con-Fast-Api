@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Generador de Exámenes con Gemini</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 2rem;
+    }
+    label, input, button {
+      display: block;
+      margin-bottom: 1rem;
+    }
+    #respuesta {
+      white-space: pre-wrap;
+      background: #f4f4f4;
+      padding: 1rem;
+      border-radius: 5px;
+      margin-top: 2rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>Generador de Exámenes desde PDF</h1>
+
+  <form id="formulario">
+    <label for="archivo">Selecciona un archivo PDF:</label>
+    <input type="file" id="archivo" name="archivo" accept="application/pdf" required />
+
+    <button type="submit">Generar Examen</button>
+  </form>
+
+  <div id="respuesta"></div>
+
+  <script>
+    const formulario = document.getElementById("formulario");
+    const respuestaDiv = document.getElementById("respuesta");
+
+    formulario.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const archivoInput = document.getElementById("archivo");
+      const archivo = archivoInput.files[0];
+
+      if (!archivo) {
+        alert("Por favor selecciona un archivo PDF.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("archivo", archivo);
+
+      try {
+        const res = await fetch("http://127.0.0.1:8000/usuarios/generarExamen", {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          throw new Error("Error al generar el examen");
+        }
+
+        const data = await res.json();
+        respuestaDiv.textContent = data.examen || "No se recibió una respuesta válida.";
+      } catch (err) {
+        respuestaDiv.textContent = "Ocurrió un error: " + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
